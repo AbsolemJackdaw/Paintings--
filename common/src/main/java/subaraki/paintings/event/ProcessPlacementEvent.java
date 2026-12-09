@@ -58,8 +58,29 @@ public class ProcessPlacementEvent {
         vanillaPaintings.add(PaintingVariants.DONKEY_KONG);
         vanillaPaintings.add(PaintingVariants.EARTH);
         vanillaPaintings.add(PaintingVariants.WIND);
-        vanillaPaintings.add(PaintingVariants.FIRE);
         vanillaPaintings.add(PaintingVariants.WATER);
+        vanillaPaintings.add(PaintingVariants.FIRE);
+        vanillaPaintings.add(PaintingVariants.BAROQUE);
+        vanillaPaintings.add(PaintingVariants.HUMBLE);
+        vanillaPaintings.add(PaintingVariants.MEDITATIVE);
+        vanillaPaintings.add(PaintingVariants.PRAIRIE_RIDE);
+        vanillaPaintings.add(PaintingVariants.UNPACKED);
+        vanillaPaintings.add(PaintingVariants.BACKYARD);
+        vanillaPaintings.add(PaintingVariants.BOUQUET);
+        vanillaPaintings.add(PaintingVariants.CAVEBIRD);
+        vanillaPaintings.add(PaintingVariants.CHANGING);
+        vanillaPaintings.add(PaintingVariants.COTAN);
+        vanillaPaintings.add(PaintingVariants.ENDBOSS);
+        vanillaPaintings.add(PaintingVariants.FERN);
+        vanillaPaintings.add(PaintingVariants.FINDING);
+        vanillaPaintings.add(PaintingVariants.LOWMIST);
+        vanillaPaintings.add(PaintingVariants.ORB);
+        vanillaPaintings.add(PaintingVariants.OWLEMONS);
+        vanillaPaintings.add(PaintingVariants.PASSAGE);
+        vanillaPaintings.add(PaintingVariants.POND);
+        vanillaPaintings.add(PaintingVariants.SUNFLOWERS);
+        vanillaPaintings.add(PaintingVariants.TIDES);
+        vanillaPaintings.add(PaintingVariants.DENNIS);
     }
 
     public static boolean processPlacementEvent(ItemStack itemStack, Player player, Direction face, BlockPos blockPos, Level level, PlacementPacketSupplier packetSupplier) {
