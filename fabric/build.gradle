@@ -1,12 +1,8 @@
 plugins {
     id 'multiloader-loader'
-    id 'fabric-loom'
-    id 'net.darkhax.curseforgegradle' version '1.0.11'
+    id 'net.fabricmc.fabric-loom'
+    id 'net.darkhax.curseforgegradle'
     id 'com.modrinth.minotaur'
-}
-
-base {
-    archivesName = "${mod_name}-fabric-${minecraft_version}"
 }
 
 repositories {
@@ -18,28 +14,20 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.layered {
-        officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
-    }
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
-    implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
 
-    modApi("me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}") {
+    api("me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}") {
         exclude(group: "net.fabricmc.fabric-api")
     }
-    modImplementation "com.terraformersmc:modmenu:${mod_menu_version}"
-    modApi group: 'com.electronwill.night-config', name: 'core', version: '3.6.5'
+    implementation "com.terraformersmc:modmenu:${mod_menu_version}"
+    api group: 'com.electronwill.night-config', name: 'core', version: '3.9.0'
 }
 
 loom {
     def aw = project(':common').file("src/main/resources/${mod_id}.accesswidener")
     if (aw.exists()) {
         accessWidenerPath.set(aw)
-    }
-    mixin {
-        defaultRefmapName.set("${mod_id}.refmap.json")
     }
     runs {
         client {
@@ -57,35 +45,58 @@ loom {
     }
 }
 
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
+    configurations.named("$variant") {
+        attributes {
+            attribute(loaderAttribute, 'fabric')
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant ->
+        configurations.named("$variant") {
+            attributes {
+                attribute(loaderAttribute, 'fabric')
+            }
+        }
+    }
+}
+
+def mod_loader = project.projectDir.name
+
 tasks.register('publishCurseForge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
+    group = "publishing"
     apiToken = findProperty('cf_api_token')
-    // The main file to upload
-    def mainFile = upload(cf_project, file("${project.buildDir}/libs/${archivesBaseName}-${version}.jar"))
-    mainFile.displayName = "${mod_name}-fabric-${minecraft_version}-${version}"
+    def mainFile = upload(cf_project, layout.buildDirectory.file("libs/${base.archivesName.get()}-${version}.jar"))
+    mainFile.displayName = "${mod_name}-${mod_loader.toLowerCase()}-${minecraft_version}-${version}"
     mainFile.releaseType = "${releasetype}"
     mainFile.changelog = "${changelog}"
     mainFile.changelogType = 'markdown'
-    mainFile.addRequirement('cloth-config')
+    mainFile.addJavaVersion("Java ${java_version}")
+    mainFile.addGameVersion("${minecraft_version}", "Client", "Server")
+    mainFile.addModLoader("${mod_loader}")
+    mainFile.addModLoader('quilt')
+
     mainFile.addRequirement('fabric-api')
+    mainFile.addRequirement('cloth-config')
     mainFile.addRequirement('transparent')
-    mainFile.addGameVersion("${minecraft_version}")
-    mainFile.addGameVersion("fabric")
-    mainFile.addGameVersion("quilt")
 }
 
 modrinth {
-
     token.set(project.findProperty('modrinth_api_token'))
     projectId.set(modrinth_project)
     changelog = "${changelog}"
-    versionName.set("${mod_name}-Fabric-${minecraft_version}-$version")
+    versionName.set("${mod_name}-${mod_loader}-${minecraft_version}-$version")
     versionType.set("${releasetype}")
-    uploadFile.set(tasks.remapJar)
+    uploadFile.set(tasks.jar)
+    loaders = ["${mod_loader.toLowerCase()}"]
+    gameVersions = ["${minecraft_version}"]
+
     dependencies {
         required.project("fabric-api")
         required.project("cloth-config")
         required.project("transparent")
     }
-    loaders = ["fabric"]
-    gameVersions = ["${minecraft_version}"]
 }

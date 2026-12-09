@@ -1,12 +1,10 @@
 package subaraki.paintings.gui;
 
 import com.mojang.blaze3d.platform.Window;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -106,20 +104,20 @@ public class PaintingScreen extends Screen implements IPaintingGUI {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float f) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         //this.renderBackground(guiGraphics, mouseX, mouseY, f);
-        guiGraphics.fill(START_X, START_Y, width - START_X, height - START_Y, 0x44444444);
+        graphics.fill(START_X, START_Y, width - START_X, height - START_Y, 0x44444444);
         Window window = minecraft.getWindow();
         int scale = (int) window.getGuiScale();
 
-        guiGraphics.enableScissor(START_X, START_Y, width, height - START_Y);
-        super.render(guiGraphics, mouseX, mouseY, f);
-        guiGraphics.disableScissor();
+        graphics.enableScissor(START_X, START_Y, width, height - START_Y);
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+        graphics.disableScissor();
         if (!getRenderablesWithCast().isEmpty()) {
-            drawFakeScrollBar(guiGraphics);
+            drawFakeScrollBar(graphics);
         }
-        guiGraphics.drawCenteredString(font, title, width / 2, START_Y / 2, 0xffffff);
-        drawToolTips(guiGraphics, mouseX, mouseY);
+        graphics.centeredText(font, title, width / 2, START_Y / 2, 0xffffff);
+        drawToolTips(graphics, mouseX, mouseY);
     }
 
     @Override
@@ -134,24 +132,29 @@ public class PaintingScreen extends Screen implements IPaintingGUI {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double mouseX, double mouseY) {
-        if (optionalFirstWidget().isPresent() && optionalLastWidget().isPresent()) {
-
-            float move = (float) event.y() * -1.0f;
-
-            int paintingCanvasTopY = (optionalFirstWidget().get().getY());
-            int paintingCanvasBotY = (optionalLastWidget().get().getY() + optionalLastWidget().get().getHeight());
-
-            int paintingContainerSize = paintingCanvasBotY - paintingCanvasTopY; //total height span of all shown paintings. gaps accounted for
-            int viewport = height - (START_Y); //height of cutout rect in which paintings are shown
-            float portToCanvasScale = ((float) viewport / (float) paintingContainerSize); // scale from viewport to total span
-            float barsize = ((float) viewport * portToCanvasScale); //size of the scrollbar
-            float scaledViewport = viewport - barsize; //scale of viewport - bar height. top of the scrollbar can only scroll between this 'bar'
-            float usableSpaceScale = ((float) paintingContainerSize / scaledViewport);
-
-            float scaledDrageMove = (move * usableSpaceScale);
-            movePaintingWidgets((int) scaledDrageMove);
-        }
+//        if (optionalFirstWidget().isPresent() && optionalLastWidget().isPresent()) {
+//
+//            float move = (float) event.y() * -1.0f;
+//
+//            int paintingCanvasTopY = (optionalFirstWidget().get().getY());
+//            int paintingCanvasBotY = (optionalLastWidget().get().getY() + optionalLastWidget().get().getHeight());
+//
+//            float usableSpaceScale = getUsableSpaceScale(paintingCanvasBotY, paintingCanvasTopY);
+//
+//            float scaledDrageMove = (move * usableSpaceScale);
+//            movePaintingWidgets((int) scaledDrageMove);
+//        }
         return super.mouseDragged(event, mouseX, mouseY);
+    }
+
+    private float getUsableSpaceScale(int paintingCanvasBotY, int paintingCanvasTopY) {
+        int paintingContainerSize = paintingCanvasBotY - paintingCanvasTopY; //total height span of all shown paintings. gaps accounted for
+        int viewport = height - (START_Y); //height of cutout rect in which paintings are shown
+        float portToCanvasScale = ((float) viewport / (float) paintingContainerSize); // scale from viewport to total span
+        float barsize = ((float) viewport * portToCanvasScale); //size of the scrollbar
+        float scaledViewport = viewport - barsize; //scale of viewport - bar height. top of the scrollbar can only scroll between this 'bar'
+        float usableSpaceScale = ((float) paintingContainerSize / scaledViewport);
+        return usableSpaceScale;
     }
 
     private void movePaintingWidgets(int scrollAmount) {
@@ -167,7 +170,7 @@ public class PaintingScreen extends Screen implements IPaintingGUI {
     }
 
 
-    private void drawToolTips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void drawToolTips(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (!Services.CONFIG.showPaintingSize())
             return;
         for (Renderable guiButton : getRenderablesWithCast()) {
@@ -177,18 +180,18 @@ public class PaintingScreen extends Screen implements IPaintingGUI {
                     if (variant != null) {
                         var author = variant.author().orElseGet(Component::empty);
                         var title = variant.title().orElseGet(Component::empty);
-                        List<ClientTooltipComponent> list = new ArrayList<>();
-                        list.add(ClientTooltipComponent.create(title.getVisualOrderText()));
-                        list.add(ClientTooltipComponent.create(Component.literal(variant.width() + "x" + variant.height()).getVisualOrderText()));
-                        list.add(ClientTooltipComponent.create(author.getVisualOrderText()));
-                        guiGraphics.renderTooltip(this.font, list, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, null);
+                        List<Component> list = new ArrayList<>();
+                        list.add(title);
+                        list.add(Component.literal(variant.width() + "x" + variant.height()));
+                        list.add(author);
+                        graphics.setComponentTooltipForNextFrame(this.font, list, mouseX, mouseY);
                     }
                 }
             }
         }
     }
 
-    private void drawFakeScrollBar(GuiGraphics guiGraphics) {
+    private void drawFakeScrollBar(GuiGraphicsExtractor guiGraphics) {
         if (getRenderablesWithCast().isEmpty())
             return;
         if (optionalFirstWidget().isPresent() && optionalLastWidget().isPresent()) {

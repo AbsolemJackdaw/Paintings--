@@ -11,6 +11,6 @@ public class ClientReferences {
     }
 
     public static void openPaintingScreen(PaintingScreen screen) {
-        Minecraft.getInstance().setScreen(screen);
+        Minecraft.getInstance().setScreenAndShow(screen);
     }
 }
