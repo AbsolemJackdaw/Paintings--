@@ -11,7 +11,7 @@ import subaraki.paintings.network.NetworkHandler;
 public class Paintings {
 
     public Paintings(ModContainer ctx) {
-        ctx.registerConfig(ModConfig.Type.SERVER, ConfigData.SERVER_SPEC);
+        ctx.registerConfig(ModConfig.Type.SYNCED, ConfigData.SERVER_SPEC);
         ctx.registerConfig(ModConfig.Type.CLIENT, ConfigData.CLIENT_SPEC);
         NetworkHandler.sendServerpacket = ClientPacketDistributor::sendToServer;
     }

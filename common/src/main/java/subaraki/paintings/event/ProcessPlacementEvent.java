@@ -1,5 +1,6 @@
 package subaraki.paintings.event;
 
+import net.minecraft.commands.arguments.SwingAnimationArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -14,6 +15,7 @@ import net.minecraft.world.entity.decoration.painting.PaintingVariants;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import subaraki.paintings.Paintings;
 import subaraki.paintings.mixin.IPaintingAccessor;
@@ -113,7 +115,7 @@ public class ProcessPlacementEvent {
                     paintingEntity.setPos(actualPos.getX(), blockPos.getY(), actualPos.getZ());
 
                     if (paintingEntity.survives()) {
-                        player.swing(InteractionHand.MAIN_HAND); // recreate the animation of placing down an item
+                        player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false); // recreate the animation of placing down an item
 
                         if (!level.isClientSide()) {
 
