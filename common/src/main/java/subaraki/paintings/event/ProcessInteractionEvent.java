@@ -34,7 +34,7 @@ public class ProcessInteractionEvent {
         var registry = player.level().registryAccess().lookupOrThrow(Registries.PAINTING_VARIANT);
 
         //find any and all paintings with the same size as the one interacted with
-        List<Holder<PaintingVariant>> matchingVariants = registry.listElements().filter(variant -> equalSizes(original.value(), variant.value())).toList();
+        List<Holder.Reference<PaintingVariant>> matchingVariants = registry.listElements().filter(variant -> equalSizes(original.value(), variant.value())).toList();
 
         if (matchingVariants.size() <= 1) return false;
 
