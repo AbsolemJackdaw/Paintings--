@@ -10,10 +10,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.decoration.painting.PaintingVariant;
+import subaraki.paintings.Constants;
+import subaraki.paintings.conf.Config;
 import subaraki.paintings.mixin.ScreenAccessor;
 import subaraki.paintings.network.NetworkHandler;
 import subaraki.paintings.network.server.SPacketPainting;
-import subaraki.paintings.utils.Services;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,9 +74,9 @@ public class PaintingScreen extends Screen implements IPaintingGUI {
                     this.onClose();
                 }, variant));
             } catch (NullPointerException e) {
-                subaraki.paintings.Paintings.LOGGER.warn("*******************");
-                subaraki.paintings.Paintings.LOGGER.warn(e.getMessage());
-                subaraki.paintings.Paintings.LOGGER.warn("*******************");
+                Constants.LOGGER.warn("*******************");
+                Constants.LOGGER.warn(e.getMessage());
+                Constants.LOGGER.warn("*******************");
             }
             posx += GAP + width;
 
@@ -171,7 +172,7 @@ public class PaintingScreen extends Screen implements IPaintingGUI {
 
 
     private void drawToolTips(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (!Services.CONFIG.showPaintingSize())
+        if (!Config.SHOW_SIZES)
             return;
         for (Renderable guiButton : getRenderablesWithCast()) {
             if (guiButton instanceof PaintingButton button) {

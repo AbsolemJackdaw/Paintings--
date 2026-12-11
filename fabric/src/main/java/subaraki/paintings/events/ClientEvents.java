@@ -2,7 +2,7 @@ package subaraki.paintings.events;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.minecraft.world.entity.decoration.painting.Painting;
-import subaraki.paintings.Paintings;
+import subaraki.paintings.Constants;
 
 public class ClientEvents {
 
@@ -11,7 +11,7 @@ public class ClientEvents {
         // a world, and thus overlapping with other newly placed paintings
         ClientEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             if (entity instanceof Painting painting) {
-                Paintings.UTILITY.updatePaintingBoundingBox(painting);
+                Constants.UTILITY.updatePaintingBoundingBox(painting);
             }
         });
     }

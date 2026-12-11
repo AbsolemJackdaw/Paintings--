@@ -5,10 +5,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import subaraki.paintings.Constants;
 import subaraki.paintings.network.client.CPacketPaintingScreen;
 import subaraki.paintings.network.supplier.PlacementPacketSupplier;
 
-@EventBusSubscriber(modid = subaraki.paintings.Paintings.MODID)
+@EventBusSubscriber(modid = Constants.MODID)
 public class PlacePaintingEventHandler {
 
     @SubscribeEvent

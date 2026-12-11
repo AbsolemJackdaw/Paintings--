@@ -10,16 +10,14 @@ repositories {
     maven { url "https://maven.shedaniel.me/" }
     maven { url "https://maven.terraformersmc.com/releases/" }
     maven { url "https://jm.gserv.me/repository/maven-public/" }
+    maven { url = "https://maven.teamresourceful.com/repository/maven-public/" }
 }
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
-
-    api("me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}") {
-        exclude(group: "net.fabricmc.fabric-api")
-    }
+    implementation "com.teamresourceful.resourcefulconfig:resourcefulconfig-fabric-${minecraft_version}:${resourceful_config}"
     implementation "com.terraformersmc:modmenu:${mod_menu_version}"
     api group: 'com.electronwill.night-config', name: 'core', version: '3.9.0'
 }
@@ -80,8 +78,8 @@ tasks.register('publishCurseForge', net.darkhax.curseforgegradle.TaskPublishCurs
     mainFile.addModLoader('quilt')
 
     mainFile.addRequirement('fabric-api')
-    mainFile.addRequirement('cloth-config')
-    mainFile.addRequirement('transparent')
+    mainFile.addRequirement("resourceful-config")
+//    mainFile.addRequirement('transparent')
 }
 
 modrinth {
@@ -96,7 +94,7 @@ modrinth {
 
     dependencies {
         required.project("fabric-api")
-        required.project("cloth-config")
-        required.project("transparent")
+        required.project("resourceful-config")
+        //        required.project("transparent")
     }
 }

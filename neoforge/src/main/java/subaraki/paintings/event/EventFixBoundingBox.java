@@ -4,9 +4,9 @@ import net.minecraft.world.entity.decoration.painting.Painting;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import subaraki.paintings.Paintings;
+import subaraki.paintings.Constants;
 
-@EventBusSubscriber(modid = subaraki.paintings.Paintings.MODID)
+@EventBusSubscriber(modid = Constants.MODID)
 public class EventFixBoundingBox {
 
     // quick hook to fix paintings not having the correct bounding box when reloading
@@ -15,7 +15,7 @@ public class EventFixBoundingBox {
     public static void spawnEvent(EntityJoinLevelEvent event) {
 
         if (event.getEntity() instanceof Painting painting) {
-            Paintings.UTILITY.updatePaintingBoundingBox(painting);
+            Constants.UTILITY.updatePaintingBoundingBox(painting);
         }
     }
 }

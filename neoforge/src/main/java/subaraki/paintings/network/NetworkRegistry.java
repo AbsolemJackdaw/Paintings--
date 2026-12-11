@@ -7,13 +7,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
-import subaraki.paintings.Paintings;
+import subaraki.paintings.Constants;
 import subaraki.paintings.gui.PaintingScreen;
 import subaraki.paintings.network.client.CPacketPaintingScreen;
 import subaraki.paintings.network.client.CPacketPaintingUpdate;
 import subaraki.paintings.network.server.SPacketPainting;
 
-@EventBusSubscriber(modid = Paintings.MODID)
+@EventBusSubscriber(modid = Constants.MODID)
 public class NetworkRegistry {
     @SubscribeEvent
     public static void register(final RegisterPayloadHandlersEvent event) {

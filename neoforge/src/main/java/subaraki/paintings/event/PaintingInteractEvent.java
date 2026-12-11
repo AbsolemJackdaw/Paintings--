@@ -1,18 +1,26 @@
 package subaraki.paintings.event;
 
+import com.google.common.graph.Network;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import subaraki.paintings.Constants;
+import subaraki.paintings.network.client.CPacketPaintingScreen;
+import subaraki.paintings.network.client.CPacketPaintingUpdate;
 
-@EventBusSubscriber(modid = subaraki.paintings.Paintings.MODID)
+@EventBusSubscriber(modid = Constants.MODID)
 public class PaintingInteractEvent {
 
     @SubscribeEvent
     public static void interact(PlayerInteractEvent.EntityInteract event) {
-//        if (event.getLevel() instanceof ServerLevel level)
-//            ProcessInteractEvent.processInteractPainting(event.getEntity(), event.getTarget(), event.getHand(), (painting, player) -> {
-//                var packet = new CPacketPaintingUpdate(painting, BuiltInRegistries.PAINTING_VARIANT.getKey(painting.getVariant().value()));
-//                Network.getNetworkHandler().sendToClientsInRange(packet, level, event.getPos(), 128.0D);
-//            });
+        if (event.getLevel() instanceof ServerLevel level)
+            ProcessInteractionEvent.processInteractPainting(event.getEntity(), event.getTarget(), event.getHand(), (painting, player) -> {
+                var packet = new CPacketPaintingUpdate(painting.getVariant().value(), painting.getId());
+                PacketDistributor.sendToPlayer(player, packet);
+            });
     }
 }

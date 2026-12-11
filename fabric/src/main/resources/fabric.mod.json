@@ -9,9 +9,9 @@
     "StrikerRocker"
   ],
   "contact": {
-    "homepage": "https://www.curseforge.com/minecraft/mc-mods/paintings-fabric-edition",
-    "sources": "https://github.com/ArtixAllMighty/PaintingsFabric",
-    "issues": "https://github.com/ArtixAllMighty/PaintingsFabric/issues"
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/paintings",
+    "sources": "https://github.com/AbsolemJackdaw/Paintings--",
+    "issues": "https://github.com/AbsolemJackdaw/Paintings--/issues"
   },
   "license": "${license}",
   "icon": "banner.png",
@@ -22,9 +22,6 @@
     ],
     "client": [
       "subaraki.paintings.mod.PaintingsClient"
-    ],
-    "modmenu": [
-      "subaraki.paintings.util.ModMenuConfigScreen"
     ]
   },
   "mixins": [
@@ -36,6 +33,6 @@
     "fabric-api": "*",
     "minecraft": "${minecraft_version}",
     "java": ">=${java_version}",
-    "cloth-config2": ">=7.0.0"
+    "resourcefulconfig": ">=6.0.0"
   }
 }

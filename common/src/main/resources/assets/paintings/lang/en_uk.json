@@ -1,8 +1,8 @@
 {
   "select.a.painting": "Select A Painting",
-  "text.autoconfig.paintings.option.use_vanilla_only": "Vanilla Paintings only",
-  "text.autoconfig.paintings.option.use_selection_gui": "Use Painting Selection GUI",
-  "text.autoconfig.paintings.option.cycle_paintings": "Cycle Paintings on right click",
-  "text.autoconfig.paintings.option.show_painting_size": "Show painting size in Selection GUI",
-  "text.autoconfig.paintings.title": "Paintings++ Config"
+  "text.config.paintings.option.use_vanilla_only": "Vanilla Paintings only",
+  "text.config.paintings.option.use_selection_gui": "Use Painting Selection GUI",
+  "text.config.paintings.option.cycle_paintings": "Cycle Paintings on right click",
+  "text.config.paintings.option.show_painting_size": "Show painting size in Selection GUI",
+  "text.config.paintings.title": "Paintings++ Config"
 }

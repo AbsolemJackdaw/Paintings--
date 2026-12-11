@@ -1,27 +1,32 @@
 package subaraki.paintings.event;
 
-import net.minecraft.commands.arguments.SwingAnimationArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.tags.PaintingVariantTagsProvider;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.decoration.painting.Painting;
 import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.minecraft.world.entity.decoration.painting.PaintingVariants;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
-import subaraki.paintings.Paintings;
+import subaraki.paintings.Constants;
+import subaraki.paintings.conf.Config;
 import subaraki.paintings.mixin.IPaintingAccessor;
 import subaraki.paintings.network.supplier.PlacementPacketSupplier;
 import subaraki.paintings.utils.PaintingUtility;
-import subaraki.paintings.utils.Services;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -85,73 +90,67 @@ public class ProcessPlacementEvent {
         vanillaPaintings.add(PaintingVariants.DENNIS);
     }
 
+
     public static boolean processPlacementEvent(ItemStack itemStack, Player player, Direction face, BlockPos blockPos, Level level, PlacementPacketSupplier packetSupplier) {
-        var registry = level.registryAccess().lookup(Registries.PAINTING_VARIANT);
-        if (!Services.CONFIG.useSelectionGUI() || registry.isEmpty())
+        if (!Config.USE_UI || !itemStack.is(Items.PAINTING) || !face.getAxis().isHorizontal())
             return false;
 
-        var paintingRegistry = registry.get();
-
-        if (itemStack.getItem() == Items.PAINTING) {
-            // Check if the item has a painting variant in its nbt.
-            // If it does, don't perform painting++ behavior and default to vanilla painting placing behavior.
-            //CustomData customData = itemStack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY);
-            //if (!customData.isEmpty()) {
-            var dataflag = itemStack.getComponentsPatch().isEmpty();
-            if (!dataflag) {
+        //check if the painting item has nbt data relating to a painting entity stored so the mod places the nbt painting and skips the ui
+        if (itemStack.has(DataComponents.PAINTING_VARIANT)) {
+            var variant = itemStack.get(DataComponents.PAINTING_VARIANT);
+            if (variant != null && variant.value() instanceof PaintingVariant)
                 return false;
-            }
-
-            BlockPos actualPos = blockPos.relative(face);
-
-            boolean flag = face.getAxis().isHorizontal();
-
-            if (flag && player.mayUseItemAt(actualPos, face, itemStack)) {
-
-                Optional<Painting> optPainting = Painting.create(level, actualPos, face);
-                optPainting.ifPresent(paintingEntity -> { //if painting can be placed
-                    paintingEntity.setYRot(face.toYRot());
-                    // Set position updates bounding box
-                    paintingEntity.setPos(actualPos.getX(), blockPos.getY(), actualPos.getZ());
-
-                    if (paintingEntity.survives()) {
-                        player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false); // recreate the animation of placing down an item
-
-                        if (!level.isClientSide()) {
-
-                            paintingEntity.playPlacementSound();
-                            //level.addFreshEntity(paintingEntity);
-
-                            Holder<PaintingVariant> originalArt = paintingEntity.getVariant();
-
-                            // list of paintings placeable at current location
-                            //takes registry names
-                            List<Identifier> validArts = paintingRegistry.keySet().stream().filter(Identifier -> {
-                                var variant = paintingRegistry.getValue(Identifier);
-                                var optionalResourceKey = paintingRegistry.getResourceKey(variant);
-                                if (optionalResourceKey.isPresent()) {
-                                    ((IPaintingAccessor) paintingEntity).callSetVariant(paintingRegistry.wrapAsHolder(variant));
-                                    return paintingEntity.survives() && (!Services.CONFIG.useVanillaOnly() || vanillaPaintings.contains(optionalResourceKey.get()));
-                                }
-                                return false;
-                            }).toList();
-
-                            // reset the art of the painting to the one registered before
-                            ((IPaintingAccessor) paintingEntity).callSetVariant(originalArt);
-
-                            Paintings.UTILITY.updatePaintingBoundingBox(paintingEntity); // reset bounding box
-
-                            // sort paintings from high to low, and from big to small
-                            List<PaintingVariant> sorted = (validArts.stream().map(paintingRegistry::getValue).sorted(PaintingUtility.ART_COMPARATOR)).toList();
-                            //map resource<variant> to the registered Identifier
-                            //Send packet to open gui
-                            packetSupplier.send((ServerPlayer) player, paintingEntity, sorted);
-                        }
-                    }
-                });
-                return true;
-            }
         }
-        return false;
+
+
+        var registry = level.registryAccess().lookup(Registries.PAINTING_VARIANT);
+        if (registry.isEmpty()) return false;
+
+        BlockPos actualPos = blockPos.relative(face);
+        if (!player.mayUseItemAt(actualPos, face, itemStack))
+            return false;
+
+        //create painting to mutate and get highest possible size, or skip the ui if a painting cant be placed
+        var painting = Painting.create(level, actualPos, face).orElse(null);
+        if (painting == null)
+            return false;
+
+        painting.setYRot(face.toYRot());
+        painting.setPos(actualPos.getX(), actualPos.getY(), actualPos.getZ());
+        if (!painting.survives())
+            return false;
+
+        //immitate swing as the interception in the events wont swing the players arm.
+        player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+
+        //only proces server side, or we get client / server desync
+        if (!level.isClientSide()) {
+            if (!(player instanceof ServerPlayer serverPlayer))
+                return false;
+            painting.playPlacementSound();
+            List<PaintingVariant> validArts = getValidVariants(painting, registry.get());
+            validArts.sort(PaintingUtility.ART_COMPARATOR);
+            packetSupplier.send(serverPlayer, painting, validArts);
+        }
+        return true;
+    }
+
+
+    private static List<PaintingVariant> getValidVariants(Painting painting, Registry<PaintingVariant> registry) {
+        var originalArt = painting.getVariant();
+        List<PaintingVariant> validArts = new ArrayList<>();
+
+        try {
+            for (ResourceKey<PaintingVariant> id : registry.registryKeySet()) {
+                if (Config.VANILLA_ONLY && !vanillaPaintings.contains(id)) continue;
+                var variant = registry.getValue(id);
+                ((IPaintingAccessor) painting).callSetVariant(registry.wrapAsHolder(variant));
+                if (painting.survives()) validArts.add(variant);
+            }
+        } finally {
+            ((IPaintingAccessor) painting).callSetVariant(originalArt);
+            Constants.UTILITY.updatePaintingBoundingBox(painting);
+        }
+        return validArts;
     }
 }

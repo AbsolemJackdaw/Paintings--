@@ -5,6 +5,19 @@ plugins {
     id 'com.modrinth.minotaur'
 }
 
+repositories {
+    mavenCentral()
+    maven {
+        // Location of the maven that hosts Team Resourceful's jars.
+        name = "Team Resourceful Maven"
+        url = "https://maven.teamresourceful.com/repository/maven-public/"
+    }
+}
+
+dependencies {
+    implementation "com.teamresourceful.resourcefulconfig:resourcefulconfig-neoforge-${minecraft_version}:${resourceful_config}"
+}
+
 neoForge {
     version = neoforge_version
     // Automatically enable neoforge AccessTransformers if the file exists
@@ -76,7 +89,8 @@ tasks.register('publishCurseForge', net.darkhax.curseforgegradle.TaskPublishCurs
     mainFile.addGameVersion("${minecraft_version}", "Client", "Server")
     mainFile.addModLoader("${mod_loader}")
 
-    mainFile.addRequirement('transparent')
+    //mainFile.addRequirement('transparent')
+    mainFile.addRequirement('resourceful-config')
 }
 modrinth {
     token.set(project.findProperty('modrinth_api_token'))
@@ -89,7 +103,7 @@ modrinth {
     gameVersions = ["${minecraft_version}"]
 
     dependencies {
-        required.project("cloth-config")
-        required.project("transparent")
+        required.project("resourceful-config")
+        //mainFile.addRequirement('transparent')
     }
 }
